@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-actor-ameno
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.actoramenoinference.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-actor-ameno")
+  (:iri-base "https://itonami.cloud/ns/actor-ameno-inference#")
+
+  (class :actor-ameno-inference/InferenceActor
+    (:extends [:kotoba/Resource])
+    (:implements [:actor-ameno-inference/DomainGovernedArtifact])
+    (:primary-key :actor-ameno-inference/entityId)
+    (:required [:actor-ameno-inference/entityId :actor-ameno-inference/actorManifestUri :actor-ameno-inference/wasmModuleDigest :actor-ameno-inference/executionBudgetMs :actor-ameno-inference/isSuspended :actor-ameno-inference/lastExecutedAt])
+    (:invariant "An InferenceActor must not mutate the world model, extend its own lease, or perform external effects without an active ExecutionLease within")
+    (:meaning "Governor"))
+
+  (class :actor-ameno-inference/KotobaModelArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:actor-ameno-inference/DomainGovernedArtifact])
+    (:primary-key :actor-ameno-inference/entityId)
+    (:required [:actor-ameno-inference/entityId :actor-ameno-inference/modelDigest :actor-ameno-inference/quantizationFormat :actor-ameno-inference/parameterCount :actor-ameno-inference/contextWindowTokens])
+    (:invariant "A KotobaModelArtifact must have a verified modelDigest matching its content-addressed storage; inference proceeds only when integrity verifi")
+    (:meaning "Artifact"))
+
+  (class :actor-ameno-inference/LoraAdapter
+    (:extends [:kotoba/Resource])
+    (:implements [:actor-ameno-inference/DomainGovernedArtifact])
+    (:primary-key :actor-ameno-inference/entityId)
+    (:required [:actor-ameno-inference/entityId :actor-ameno-inference/adapterDigest :actor-ameno-inference/rank :actor-ameno-inference/targetModules :actor-ameno-inference/isActive :actor-ameno-inference/trainedAt])
+    (:invariant "Only one LoraAdapter may be active per KotobaModelArtifact at any given time; activation of a new adapter deactivates the previously active")
+    (:meaning "Policy"))
+
+  (class :actor-ameno-inference/RagIndex
+    (:extends [:kotoba/Resource])
+    (:implements [:actor-ameno-inference/DomainGovernedArtifact])
+    (:primary-key :actor-ameno-inference/entityId)
+    (:required [:actor-ameno-inference/entityId :actor-ameno-inference/embeddingModelDigest :actor-ameno-inference/documentCount :actor-ameno-inference/chunkSizeTokens :actor-ameno-inference/lastReindexedAt :actor-ameno-inference/isConsistent])
+    (:invariant "An ExecutionLease must be expired before its expiresAt timestamp; any inference request after expiry must be rejected by the actor runtime.")
+    (:meaning "Governor"))
+
+  (class :actor-ameno-inference/ExecutionLease
+    (:extends [:kotoba/Resource])
+    (:implements [:actor-ameno-inference/DomainGovernedArtifact])
+    (:primary-key :actor-ameno-inference/entityId)
+    (:required [:actor-ameno-inference/entityId :actor-ameno-inference/grantedToActorId :actor-ameno-inference/issuedAt :actor-ameno-inference/expiresAt :actor-ameno-inference/isRenewable :actor-ameno-inference/capabilityScope])
+    (:invariant "A CharterRiderSession must reference a valid charterDigest; sessions operating outside charter constraints are terminated and logged.")
+    (:meaning "Policy"))
+
+  (class :actor-ameno-inference/CharterRiderSession
+    (:extends [:kotoba/Resource])
+    (:implements [:actor-ameno-inference/DomainGovernedArtifact])
+    (:primary-key :actor-ameno-inference/entityId)
+    (:required [:actor-ameno-inference/entityId :actor-ameno-inference/charterDigest :actor-ameno-inference/sessionType :actor-ameno-inference/deviceBackend :actor-ameno-inference/startedAt :actor-ameno-inference/completedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A training or inference session governed by the Charter Rider policy, enforcing charter constraints on actor behavior."))
+
+  (relation :actor-ameno-inference/executedByActor
+    (:from :actor-ameno-inference/KotobaModelArtifact)
+    (:to :actor-ameno-inference/InferenceActor)
+    (:foreign-key :actor-ameno-inference/entityId))
+
+  (relation :actor-ameno-inference/adaptedByLora
+    (:from :actor-ameno-inference/KotobaModelArtifact)
+    (:to :actor-ameno-inference/LoraAdapter)
+    (:foreign-key :actor-ameno-inference/entityId))
+
+  (relation :actor-ameno-inference/groundedByRag
+    (:from :actor-ameno-inference/InferenceActor)
+    (:to :actor-ameno-inference/RagIndex)
+    (:foreign-key :actor-ameno-inference/entityId))
+
+  (relation :actor-ameno-inference/governedByLease
+    (:from :actor-ameno-inference/InferenceActor)
+    (:to :actor-ameno-inference/ExecutionLease)
+    (:foreign-key :actor-ameno-inference/entityId))
+
+  (relation :actor-ameno-inference/sessionForActor
+    (:from :actor-ameno-inference/CharterRiderSession)
+    (:to :actor-ameno-inference/InferenceActor)
+    (:foreign-key :actor-ameno-inference/entityId))
+
+  (action :actor-ameno-inference/register-inference-actor
+    (:target :actor-ameno-inference/InferenceActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new WASM inference actor with its manifest URI, WASM digest, and execution budget."))
+
+  (action :actor-ameno-inference/promote-model-artifact
+    (:target :actor-ameno-inference/KotobaModelArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a model artifact to active status, making it available for actor inference."))
+
+  (action :actor-ameno-inference/activate-lora-adapter
+    (:target :actor-ameno-inference/LoraAdapter)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a LoRA adapter, hot-swapping it onto the associated base model for inference."))
+
+  (action :actor-ameno-inference/reindex-rag-corpus
+    (:target :actor-ameno-inference/RagIndex)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a full reindexing of the RAG corpus using the configured embedding model."))
+
+  (action :actor-ameno-inference/renew-execution-lease
+    (:target :actor-ameno-inference/ExecutionLease)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Renews an expiring execution lease, extending the actor's bounded execution window."))
+
+  (action :actor-ameno-inference/close-charter-session
+    (:target :actor-ameno-inference/CharterRiderSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Closes a Charter Rider session, recording completion timestamp and releasing resources."))
+
+)
