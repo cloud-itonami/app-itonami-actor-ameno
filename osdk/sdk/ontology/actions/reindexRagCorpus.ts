@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace reindexRagCorpus {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    chunkSizeTokens: {
-      displayName: 'ChunkSizeTokens';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    corpusName: {
+      displayName: 'CorpusName';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,11 +41,11 @@ export namespace reindexRagCorpus {
       nullable: false;
       type: 'boolean';
     };
-    embeddingModelDigest: {
-      displayName: 'EmbeddingModelDigest';
+    embeddingDimension: {
+      displayName: 'EmbeddingDimension';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     entityId: {
       displayName: 'EntityId';
@@ -71,6 +77,24 @@ export namespace reindexRagCorpus {
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    shardCount: {
+      displayName: 'ShardCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -86,10 +110,12 @@ export namespace reindexRagCorpus {
   };
 
   /**
-   * Triggers a full reindexing of the RAG corpus using the configured embedding model.
+   * Triggers a full reindex of the RAG corpus across OPFS shards, updating embedding consistency.
    */
   export interface Params {
-    readonly chunkSizeTokens: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly corpusName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,7 +123,7 @@ export namespace reindexRagCorpus {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly embeddingModelDigest: ActionParam.PrimitiveType<'string'>;
+    readonly embeddingDimension: ActionParam.PrimitiveType<'integer'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -109,6 +135,12 @@ export namespace reindexRagCorpus {
 
     readonly lastReindexedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly shardCount?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
@@ -117,7 +149,7 @@ export namespace reindexRagCorpus {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a full reindexing of the RAG corpus using the configured embedding model.
+     * Triggers a full reindex of the RAG corpus across OPFS shards, updating embedding consistency.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: reindexRagCorpus.Params,
@@ -132,29 +164,33 @@ export namespace reindexRagCorpus {
 }
 
 /**
- * Triggers a full reindexing of the RAG corpus using the configured embedding model.
+ * Triggers a full reindex of the RAG corpus across OPFS shards, updating embedding consistency.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} chunkSizeTokens
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} corpusName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} documentCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} embeddingModelDigest
+ * @param {ActionParam.PrimitiveType<"integer">} embeddingDimension
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isConsistent]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastReindexedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [shardCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface reindexRagCorpus extends ActionDefinition<reindexRagCorpus.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'reindexRagCorpus';
-    description: 'Triggers a full reindexing of the RAG corpus using the configured embedding model.';
+    description: 'Triggers a full reindex of the RAG corpus across OPFS shards, updating embedding consistency.';
     displayName: 'Reindex RAG Corpus';
     modifiedEntities: {
       RagIndex: {

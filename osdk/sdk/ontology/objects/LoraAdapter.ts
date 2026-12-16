@@ -17,30 +17,58 @@ import type {
 
 export namespace LoraAdapter {
   export type PropertyKeys =
+    | 'activatedAt'
     | 'adapterDigest'
+    | 'adapterName'
+    | 'alpha'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'ontologyVerificationState'
     | 'rank'
-    | 'targetModules'
-    | 'trainedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly baseModel: $SingleLinkAccessor<KotobaModelArtifact>;
+    readonly hostModel: $SingleLinkAccessor<KotobaModelArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'AdapterDigest'
      */
     readonly adapterDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AdapterName'
+     */
+    readonly adapterName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Alpha'
+     */
+    readonly alpha: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +108,21 @@ export namespace LoraAdapter {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Rank'
      */
     readonly rank: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetModules'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetModules: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TrainedAt'
-     */
-    readonly trainedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface LoraAdapter extends $ObjectTypeDefinition {
     strictProps: LoraAdapter.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LoraAdapter';
-    description: 'A low-rank adaptation artifact that can be hot-swapped onto a base Kotoba model for task-specific inference.';
+    description: 'A low-rank adaptation layer that can be hot-swapped onto a base Kotoba model artifact for task-specific inference.';
     displayName: 'LoRA Adapter';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface LoraAdapter extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      baseModel: $ObjectMetadata.Link<KotobaModelArtifact, false>;
+      hostModel: $ObjectMetadata.Link<KotobaModelArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,33 @@ export interface LoraAdapter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'AdapterDigest'
        */
       adapterDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AdapterName'
+       */
+      adapterName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Alpha'
+       */
+      alpha: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +255,21 @@ export interface LoraAdapter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Rank'
        */
       rank: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetModules'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetModules: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TrainedAt'
-       */
-      trainedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { InferenceActor } from './InferenceActor.js';
 import type { LoraAdapter } from './LoraAdapter.js';
+import type { CharterRiderSession } from './CharterRiderSession.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +19,36 @@ import type {
 
 export namespace KotobaModelArtifact {
   export type PropertyKeys =
-    | 'contextWindowTokens'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'modelDigest'
+    | 'isPromoted'
+    | 'modelFamily'
+    | 'ontologyVerificationState'
     | 'parameterCount'
-    | 'quantizationFormat'
+    | 'promotedAt'
+    | 'quantizationBits'
+    | 'repositoryAnchorId'
+    | 'trainingRunId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly adapters: LoraAdapter.ObjectSet;
-    readonly executingActors: InferenceActor.ObjectSet;
+    readonly attachedAdapters: LoraAdapter.ObjectSet;
+    readonly servingActors: $SingleLinkAccessor<InferenceActor>;
+    readonly trainingSession: $SingleLinkAccessor<CharterRiderSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContextWindowTokens'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contextWindowTokens: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,9 +82,21 @@ export namespace KotobaModelArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ModelDigest'
+     *   display name: 'IsPromoted'
      */
-    readonly modelDigest: $PropType['string'] | undefined;
+    readonly isPromoted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ModelFamily'
+     */
+    readonly modelFamily: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +106,27 @@ export namespace KotobaModelArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'QuantizationFormat'
+     *   display name: 'PromotedAt'
      */
-    readonly quantizationFormat: $PropType['string'] | undefined;
+    readonly promotedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QuantizationBits'
+     */
+    readonly quantizationBits: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TrainingRunId'
+     */
+    readonly trainingRunId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +169,7 @@ export interface KotobaModelArtifact extends $ObjectTypeDefinition {
     strictProps: KotobaModelArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaModelArtifact';
-    description: 'A versioned, content-addressed model artifact (BitNet or ONNX) used for inference by Ameno actors.';
+    description: 'A versioned Kotoba language model artifact with quantization metadata, training provenance, and promotion state.';
     displayName: 'Kotoba Model Artifact';
     icon: {
       type: 'blueprint';
@@ -141,14 +178,15 @@ export interface KotobaModelArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      adapters: $ObjectMetadata.Link<LoraAdapter, true>;
-      executingActors: $ObjectMetadata.Link<InferenceActor, true>;
+      attachedAdapters: $ObjectMetadata.Link<LoraAdapter, true>;
+      servingActors: $ObjectMetadata.Link<InferenceActor, false>;
+      trainingSession: $ObjectMetadata.Link<CharterRiderSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +195,9 @@ export interface KotobaModelArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContextWindowTokens'
+       *   display name: 'CanonicalTargetId'
        */
-      contextWindowTokens: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,9 +231,21 @@ export interface KotobaModelArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ModelDigest'
+       *   display name: 'IsPromoted'
        */
-      modelDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      isPromoted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ModelFamily'
+       */
+      modelFamily: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +255,27 @@ export interface KotobaModelArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'QuantizationFormat'
+       *   display name: 'PromotedAt'
        */
-      quantizationFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QuantizationBits'
+       */
+      quantizationBits: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TrainingRunId'
+       */
+      trainingRunId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

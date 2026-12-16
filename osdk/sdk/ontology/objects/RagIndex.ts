@@ -17,30 +17,40 @@ import type {
 
 export namespace RagIndex {
   export type PropertyKeys =
-    | 'chunkSizeTokens'
+    | 'canonicalTargetId'
+    | 'corpusName'
     | 'createdAt'
     | 'documentCount'
     | 'egressPermitted'
-    | 'embeddingModelDigest'
+    | 'embeddingDimension'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isConsistent'
     | 'lastReindexedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'shardCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly groundingActor: $SingleLinkAccessor<InferenceActor>;
+    readonly consumingActors: $SingleLinkAccessor<InferenceActor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChunkSizeTokens'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chunkSizeTokens: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CorpusName'
+     */
+    readonly corpusName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +72,9 @@ export namespace RagIndex {
     /**
      *   property status: active
      *
-     *   display name: 'EmbeddingModelDigest'
+     *   display name: 'EmbeddingDimension'
      */
-    readonly embeddingModelDigest: $PropType['string'] | undefined;
+    readonly embeddingDimension: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -95,6 +105,24 @@ export namespace RagIndex {
      *   display name: 'LastReindexedAt'
      */
     readonly lastReindexedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ShardCount'
+     */
+    readonly shardCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface RagIndex extends $ObjectTypeDefinition {
     strictProps: RagIndex.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RagIndex';
-    description: 'A retrieval-augmented generation index that provides contextual grounding for Kotoba model inference via RAG-LoRA pipelines.';
+    description: 'A retrieval-augmented generation corpus index with embedding metadata, shard topology, and reindex state.';
     displayName: 'RAG Index';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface RagIndex extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      groundingActor: $ObjectMetadata.Link<InferenceActor, false>;
+      consumingActors: $ObjectMetadata.Link<InferenceActor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,15 @@ export interface RagIndex extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChunkSizeTokens'
+       *   display name: 'CanonicalTargetId'
        */
-      chunkSizeTokens: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CorpusName'
+       */
+      corpusName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +219,9 @@ export interface RagIndex extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EmbeddingModelDigest'
+       *   display name: 'EmbeddingDimension'
        */
-      embeddingModelDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      embeddingDimension: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,6 +252,24 @@ export interface RagIndex extends $ObjectTypeDefinition {
        *   display name: 'LastReindexedAt'
        */
       lastReindexedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ShardCount'
+       */
+      shardCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

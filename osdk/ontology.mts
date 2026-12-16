@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-actor-ameno under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objInferenceActor = defineObject({
   apiName: "InferenceActor",
   displayName: "Inference Actor",
   pluralDisplayName: "Inference Actors",
-  description: "A WASM-based actor component that executes Kotoba model inference in-browser with bounded execution and capability isolation.",
+  description: "A browser-local WASM execution actor that resolves, verifies, and runs Kotoba model inference with bounded resource constraints.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,13 +136,16 @@ export const objInferenceActor = defineObject({
     entityId: str(),
     actorManifestUri: str(),
     wasmModuleDigest: str(),
-    executionBudgetMs: int(),
-    isSuspended: bool(),
-    lastExecutedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registeredAt: ts(),
+    lastHeartbeat: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,20 +155,25 @@ export const objKotobaModelArtifact = defineObject({
   apiName: "KotobaModelArtifact",
   displayName: "Kotoba Model Artifact",
   pluralDisplayName: "Kotoba Model Artifacts",
-  description: "A versioned, content-addressed model artifact (BitNet or ONNX) used for inference by Ameno actors.",
+  description: "A versioned Kotoba language model artifact with quantization metadata, training provenance, and promotion state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    modelDigest: str(),
-    quantizationFormat: str(),
+    modelFamily: str(),
+    quantizationBits: int(),
     parameterCount: int(),
-    contextWindowTokens: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    promotedAt: ts(),
+    trainingRunId: str(),
+    isPromoted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,21 +183,25 @@ export const objLoraAdapter = defineObject({
   apiName: "LoraAdapter",
   displayName: "LoRA Adapter",
   pluralDisplayName: "LoRA Adapters",
-  description: "A low-rank adaptation artifact that can be hot-swapped onto a base Kotoba model for task-specific inference.",
+  description: "A low-rank adaptation layer that can be hot-swapped onto a base Kotoba model artifact for task-specific inference.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    adapterDigest: str(),
+    adapterName: str(),
     rank: int(),
-    targetModules: str(),
+    alpha: dbl(),
+    adapterDigest: str(),
+    activatedAt: ts(),
     isActive: bool(),
-    trainedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,21 +211,25 @@ export const objRagIndex = defineObject({
   apiName: "RagIndex",
   displayName: "RAG Index",
   pluralDisplayName: "RAG Indexs",
-  description: "A retrieval-augmented generation index that provides contextual grounding for Kotoba model inference via RAG-LoRA pipelines.",
+  description: "A retrieval-augmented generation corpus index with embedding metadata, shard topology, and reindex state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    embeddingModelDigest: str(),
+    corpusName: str(),
+    embeddingDimension: int(),
     documentCount: int(),
-    chunkSizeTokens: int(),
+    shardCount: int(),
     lastReindexedAt: ts(),
     isConsistent: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,21 +239,25 @@ export const objExecutionLease = defineObject({
   apiName: "ExecutionLease",
   displayName: "Execution Lease",
   pluralDisplayName: "Execution Leases",
-  description: "A time-bounded capability lease that governs actor execution, preventing unbounded mutation of the world model.",
+  description: "A time-bounded execution lease governing actor runtime access, renewable within governor boundaries.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    grantedToActorId: str(),
+    leaseToken: str(),
     issuedAt: ts(),
     expiresAt: ts(),
-    isRenewable: bool(),
-    capabilityScope: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    renewalCount: int(),
+    maxRenewals: int(),
+    isRevoked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,74 +267,78 @@ export const objCharterRiderSession = defineObject({
   apiName: "CharterRiderSession",
   displayName: "Charter Rider Session",
   pluralDisplayName: "Charter Rider Sessions",
-  description: "A training or inference session governed by the Charter Rider policy, enforcing charter constraints on actor behavior.",
+  description: "A governed training or evaluation session bound to a charter rider policy, tracking provenance and completion state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    charterDigest: str(),
-    sessionType: str(),
-    deviceBackend: str(),
+    sessionName: str(),
+    charterPolicyUri: str(),
     startedAt: ts(),
-    completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    closedAt: ts(),
+    deviceType: str(),
+    isClosed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkExecutedByActor = defineLink({
-  apiName: "executedByActor",
+export const linkActorServesModel = defineLink({
+  apiName: "actorServesModel",
   one: {
-    object: objKotobaModelArtifact,
+    object: objInferenceActor,
     metadata: {
-      apiName: "executingActors",
-      displayName: "executingActors",
-      pluralDisplayName: "executingActors",
+      apiName: "servedModels",
+      displayName: "servedModels",
+      pluralDisplayName: "servedModels",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objInferenceActor,
+    object: objKotobaModelArtifact,
     metadata: {
-      apiName: "executedModel",
-      displayName: "executedModel",
-      pluralDisplayName: "executedModel",
+      apiName: "servingActors",
+      displayName: "servingActors",
+      pluralDisplayName: "servingActors",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAdaptedByLora = defineLink({
-  apiName: "adaptedByLora",
+export const linkModelCarriesAdapter = defineLink({
+  apiName: "modelCarriesAdapter",
   one: {
     object: objKotobaModelArtifact,
     metadata: {
-      apiName: "adapters",
-      displayName: "adapters",
-      pluralDisplayName: "adapters",
+      apiName: "attachedAdapters",
+      displayName: "attachedAdapters",
+      pluralDisplayName: "attachedAdapters",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objLoraAdapter,
     metadata: {
-      apiName: "baseModel",
-      displayName: "baseModel",
-      pluralDisplayName: "baseModel",
+      apiName: "hostModel",
+      displayName: "hostModel",
+      pluralDisplayName: "hostModel",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGroundedByRag = defineLink({
-  apiName: "groundedByRag",
+export const linkActorUsesRagIndex = defineLink({
+  apiName: "actorUsesRagIndex",
   one: {
     object: objInferenceActor,
     metadata: {
@@ -283,17 +351,17 @@ export const linkGroundedByRag = defineLink({
   toMany: {
     object: objRagIndex,
     metadata: {
-      apiName: "groundingActor",
-      displayName: "groundingActor",
-      pluralDisplayName: "groundingActor",
+      apiName: "consumingActors",
+      displayName: "consumingActors",
+      pluralDisplayName: "consumingActors",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGovernedByLease = defineLink({
-  apiName: "governedByLease",
+export const linkActorHoldsLease = defineLink({
+  apiName: "actorHoldsLease",
   one: {
     object: objInferenceActor,
     metadata: {
@@ -306,49 +374,95 @@ export const linkGovernedByLease = defineLink({
   toMany: {
     object: objExecutionLease,
     metadata: {
-      apiName: "governedActor",
-      displayName: "governedActor",
-      pluralDisplayName: "governedActor",
+      apiName: "holderActor",
+      displayName: "holderActor",
+      pluralDisplayName: "holderActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSessionForActor = defineLink({
-  apiName: "sessionForActor",
+export const linkSessionTrainsModel = defineLink({
+  apiName: "sessionTrainsModel",
   one: {
     object: objCharterRiderSession,
     metadata: {
-      apiName: "sessionActors",
-      displayName: "sessionActors",
-      pluralDisplayName: "sessionActors",
+      apiName: "producedArtifacts",
+      displayName: "producedArtifacts",
+      pluralDisplayName: "producedArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKotobaModelArtifact,
+    metadata: {
+      apiName: "trainingSession",
+      displayName: "trainingSession",
+      pluralDisplayName: "trainingSession",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "actorAmenoInferenceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "actorAmenoInferenceGovernedRecords",
+      displayName: "actorAmenoInferenceGovernedRecords",
+      pluralDisplayName: "actorAmenoInferenceGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objInferenceActor,
     metadata: {
-      apiName: "session",
-      displayName: "session",
-      pluralDisplayName: "session",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "actorAmenoInferenceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "actorAmenoInferenceDomainItems",
+      displayName: "actorAmenoInferenceDomainItems",
+      pluralDisplayName: "actorAmenoInferenceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objInferenceActor,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterInferenceActor = defineCreateObjectAction({
   objectType: objInferenceActor,
   apiName: "register-inference-actor",
   displayName: "Register Inference Actor",
-  description: "Registers a new WASM inference actor with its manifest URI, WASM digest, and execution budget.",
+  description: "Registers a new browser-local WASM inference actor with manifest verification and integrity digest binding.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     actorManifestUri: reqStr(),
     wasmModuleDigest: reqStr(),
-    executionBudgetMs: reqInt(),
+    registeredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,12 +475,12 @@ export const actionPromoteModelArtifact = defineCreateObjectAction({
   objectType: objKotobaModelArtifact,
   apiName: "promote-model-artifact",
   displayName: "Promote Model Artifact",
-  description: "Promotes a model artifact to active status, making it available for actor inference.",
+  description: "Promotes a validated Kotoba model artifact from staging to production, binding the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    modelDigest: reqStr(),
-    quantizationFormat: reqStr(),
+    modelFamily: reqStr(),
+    quantizationBits: reqInt(),
     parameterCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -380,13 +494,13 @@ export const actionActivateLoraAdapter = defineCreateObjectAction({
   objectType: objLoraAdapter,
   apiName: "activate-lora-adapter",
   displayName: "Activate LoRA Adapter",
-  description: "Activates a LoRA adapter, hot-swapping it onto the associated base model for inference.",
+  description: "Activates a LoRA adapter onto a base model artifact, verifying adapter digest and rank constraints.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    adapterDigest: reqStr(),
+    adapterName: reqStr(),
     rank: reqInt(),
-    targetModules: reqStr(),
+    alpha: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -399,13 +513,13 @@ export const actionReindexRagCorpus = defineCreateObjectAction({
   objectType: objRagIndex,
   apiName: "reindex-rag-corpus",
   displayName: "Reindex RAG Corpus",
-  description: "Triggers a full reindexing of the RAG corpus using the configured embedding model.",
+  description: "Triggers a full reindex of the RAG corpus across OPFS shards, updating embedding consistency.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    embeddingModelDigest: reqStr(),
+    corpusName: reqStr(),
+    embeddingDimension: reqInt(),
     documentCount: reqInt(),
-    chunkSizeTokens: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,11 +532,11 @@ export const actionRenewExecutionLease = defineCreateObjectAction({
   objectType: objExecutionLease,
   apiName: "renew-execution-lease",
   displayName: "Renew Execution Lease",
-  description: "Renews an expiring execution lease, extending the actor's bounded execution window.",
+  description: "Renews a time-bounded execution lease within governor boundaries, respecting max renewal limits.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    grantedToActorId: reqStr(),
+    leaseToken: reqStr(),
     issuedAt: reqTs(),
     expiresAt: reqTs(),
     egressPermitted: reqBool(),
@@ -437,13 +551,13 @@ export const actionCloseCharterSession = defineCreateObjectAction({
   objectType: objCharterRiderSession,
   apiName: "close-charter-session",
   displayName: "Close Charter Session",
-  description: "Closes a Charter Rider session, recording completion timestamp and releasing resources.",
+  description: "Formally closes a charter rider session, recording completion timestamp and device provenance.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    charterDigest: reqStr(),
-    sessionType: reqStr(),
-    deviceBackend: reqStr(),
+    sessionName: reqStr(),
+    charterPolicyUri: reqStr(),
+    startedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
