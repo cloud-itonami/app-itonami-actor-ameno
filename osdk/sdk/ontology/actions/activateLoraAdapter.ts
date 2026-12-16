@@ -11,10 +11,34 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateLoraAdapter {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     adapterDigest: {
       displayName: 'AdapterDigest';
       multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    adapterName: {
+      displayName: 'AdapterName';
+      multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    alpha: {
+      displayName: 'Alpha';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,23 +77,23 @@ export namespace activateLoraAdapter {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     rank: {
       displayName: 'Rank';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    targetModules: {
-      displayName: 'TargetModules';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    trainedAt: {
-      displayName: 'TrainedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +110,18 @@ export namespace activateLoraAdapter {
   };
 
   /**
-   * Activates a LoRA adapter, hot-swapping it onto the associated base model for inference.
+   * Activates a LoRA adapter onto a base model artifact, verifying adapter digest and rank constraints.
    */
   export interface Params {
-    readonly adapterDigest: ActionParam.PrimitiveType<'string'>;
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly adapterDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly adapterName: ActionParam.PrimitiveType<'string'>;
+
+    readonly alpha: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +135,11 @@ export namespace activateLoraAdapter {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly rank: ActionParam.PrimitiveType<'integer'>;
 
-    readonly targetModules: ActionParam.PrimitiveType<'string'>;
-
-    readonly trainedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace activateLoraAdapter {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Activates a LoRA adapter, hot-swapping it onto the associated base model for inference.
+     * Activates a LoRA adapter onto a base model artifact, verifying adapter digest and rank constraints.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateLoraAdapter.Params,
@@ -132,29 +164,33 @@ export namespace activateLoraAdapter {
 }
 
 /**
- * Activates a LoRA adapter, hot-swapping it onto the associated base model for inference.
+ * Activates a LoRA adapter onto a base model artifact, verifying adapter digest and rank constraints.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} adapterDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [adapterDigest]
+ * @param {ActionParam.PrimitiveType<"string">} adapterName
+ * @param {ActionParam.PrimitiveType<"double">} alpha
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} rank
- * @param {ActionParam.PrimitiveType<"string">} targetModules
- * @param {ActionParam.PrimitiveType<"timestamp">} [trainedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateLoraAdapter extends ActionDefinition<activateLoraAdapter.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateLoraAdapter';
-    description: 'Activates a LoRA adapter, hot-swapping it onto the associated base model for inference.';
+    description: 'Activates a LoRA adapter onto a base model artifact, verifying adapter digest and rank constraints.';
     displayName: 'Activate LoRA Adapter';
     modifiedEntities: {
       LoraAdapter: {

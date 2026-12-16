@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteModelArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contextWindowTokens: {
-      displayName: 'ContextWindowTokens';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,10 +47,22 @@ export namespace promoteModelArtifact {
       nullable: false;
       type: 'string';
     };
-    modelDigest: {
-      displayName: 'ModelDigest';
+    isPromoted: {
+      displayName: 'IsPromoted';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    modelFamily: {
+      displayName: 'ModelFamily';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     parameterCount: {
@@ -59,10 +71,28 @@ export namespace promoteModelArtifact {
       nullable: false;
       type: 'integer';
     };
-    quantizationFormat: {
-      displayName: 'QuantizationFormat';
+    promotedAt: {
+      displayName: 'PromotedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    quantizationBits: {
+      displayName: 'QuantizationBits';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    trainingRunId: {
+      displayName: 'TrainingRunId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,10 +110,10 @@ export namespace promoteModelArtifact {
   };
 
   /**
-   * Promotes a model artifact to active status, making it available for actor inference.
+   * Promotes a validated Kotoba model artifact from staging to production, binding the validation digest.
    */
   export interface Params {
-    readonly contextWindowTokens?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +125,21 @@ export namespace promoteModelArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly modelDigest: ActionParam.PrimitiveType<'string'>;
+    readonly isPromoted?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly modelFamily: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly parameterCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly quantizationFormat: ActionParam.PrimitiveType<'string'>;
+    readonly promotedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly quantizationBits: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly trainingRunId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace promoteModelArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Promotes a model artifact to active status, making it available for actor inference.
+     * Promotes a validated Kotoba model artifact from staging to production, binding the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteModelArtifact.Params,
@@ -124,28 +164,33 @@ export namespace promoteModelArtifact {
 }
 
 /**
- * Promotes a model artifact to active status, making it available for actor inference.
+ * Promotes a validated Kotoba model artifact from staging to production, binding the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [contextWindowTokens]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} modelDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPromoted]
+ * @param {ActionParam.PrimitiveType<"string">} modelFamily
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} parameterCount
- * @param {ActionParam.PrimitiveType<"string">} quantizationFormat
+ * @param {ActionParam.PrimitiveType<"timestamp">} [promotedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} quantizationBits
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [trainingRunId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteModelArtifact extends ActionDefinition<promoteModelArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteModelArtifact';
-    description: 'Promotes a model artifact to active status, making it available for actor inference.';
+    description: 'Promotes a validated Kotoba model artifact from staging to production, binding the validation digest.';
     displayName: 'Promote Model Artifact';
     modifiedEntities: {
       KotobaModelArtifact: {

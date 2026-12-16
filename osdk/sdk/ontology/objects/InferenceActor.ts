@@ -4,7 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KotobaModelArtifact } from './KotobaModelArtifact.js';
 import type { RagIndex } from './RagIndex.js';
 import type { ExecutionLease } from './ExecutionLease.js';
-import type { CharterRiderSession } from './CharterRiderSession.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,23 +22,27 @@ import type {
 export namespace InferenceActor {
   export type PropertyKeys =
     | 'actorManifestUri'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'executionBudgetMs'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSuspended'
-    | 'lastExecutedAt'
+    | 'isActive'
+    | 'lastHeartbeat'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'wasmModuleDigest';
 
   export interface Links {
     readonly activeLeases: ExecutionLease.ObjectSet;
-    readonly executedModel: $SingleLinkAccessor<KotobaModelArtifact>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly ragIndices: RagIndex.ObjectSet;
-    readonly session: $SingleLinkAccessor<CharterRiderSession>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly servedModels: KotobaModelArtifact.ObjectSet;
   }
 
   export interface Props {
@@ -47,6 +52,12 @@ export namespace InferenceActor {
      *   display name: 'ActorManifestUri'
      */
     readonly actorManifestUri: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,12 +79,6 @@ export namespace InferenceActor {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionBudgetMs'
-     */
-    readonly executionBudgetMs: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -86,15 +91,33 @@ export namespace InferenceActor {
     /**
      *   property status: active
      *
-     *   display name: 'IsSuspended'
+     *   display name: 'IsActive'
      */
-    readonly isSuspended: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastExecutedAt'
+     *   display name: 'LastHeartbeat'
      */
-    readonly lastExecutedAt: $PropType['timestamp'] | undefined;
+    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +166,7 @@ export interface InferenceActor extends $ObjectTypeDefinition {
     strictProps: InferenceActor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InferenceActor';
-    description: 'A WASM-based actor component that executes Kotoba model inference in-browser with bounded execution and capability isolation.';
+    description: 'A browser-local WASM execution actor that resolves, verifies, and runs Kotoba model inference with bounded resource constraints.';
     displayName: 'Inference Actor';
     icon: {
       type: 'blueprint';
@@ -152,16 +175,17 @@ export interface InferenceActor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       activeLeases: $ObjectMetadata.Link<ExecutionLease, true>;
-      executedModel: $ObjectMetadata.Link<KotobaModelArtifact, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       ragIndices: $ObjectMetadata.Link<RagIndex, true>;
-      session: $ObjectMetadata.Link<CharterRiderSession, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      servedModels: $ObjectMetadata.Link<KotobaModelArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,6 +197,12 @@ export interface InferenceActor extends $ObjectTypeDefinition {
        *   display name: 'ActorManifestUri'
        */
       actorManifestUri: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,12 +224,6 @@ export interface InferenceActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionBudgetMs'
-       */
-      executionBudgetMs: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -212,15 +236,33 @@ export interface InferenceActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSuspended'
+       *   display name: 'IsActive'
        */
-      isSuspended: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastExecutedAt'
+       *   display name: 'LastHeartbeat'
        */
-      lastExecutedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

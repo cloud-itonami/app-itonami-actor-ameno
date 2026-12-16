@@ -17,30 +17,34 @@ import type {
 
 export namespace ExecutionLease {
   export type PropertyKeys =
-    | 'capabilityScope'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'expiresAt'
     | 'governanceStatus'
-    | 'grantedToActorId'
-    | 'isRenewable'
+    | 'isRevoked'
     | 'issuedAt'
+    | 'leaseToken'
+    | 'maxRenewals'
+    | 'ontologyVerificationState'
+    | 'renewalCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedActor: $SingleLinkAccessor<InferenceActor>;
+    readonly holderActor: $SingleLinkAccessor<InferenceActor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapabilityScope'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capabilityScope: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +84,45 @@ export namespace ExecutionLease {
     /**
      *   property status: active
      *
-     *   display name: 'GrantedToActorId'
+     *   display name: 'IsRevoked'
      */
-    readonly grantedToActorId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsRenewable'
-     */
-    readonly isRenewable: $PropType['boolean'] | undefined;
+    readonly isRevoked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'IssuedAt'
      */
     readonly issuedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LeaseToken'
+     */
+    readonly leaseToken: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MaxRenewals'
+     */
+    readonly maxRenewals: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RenewalCount'
+     */
+    readonly renewalCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface ExecutionLease extends $ObjectTypeDefinition {
     strictProps: ExecutionLease.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ExecutionLease';
-    description: 'A time-bounded capability lease that governs actor execution, preventing unbounded mutation of the world model.';
+    description: 'A time-bounded execution lease governing actor runtime access, renewable within governor boundaries.';
     displayName: 'Execution Lease';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface ExecutionLease extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedActor: $ObjectMetadata.Link<InferenceActor, false>;
+      holderActor: $ObjectMetadata.Link<InferenceActor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +189,9 @@ export interface ExecutionLease extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapabilityScope'
+       *   display name: 'CanonicalTargetId'
        */
-      capabilityScope: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +231,45 @@ export interface ExecutionLease extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GrantedToActorId'
+       *   display name: 'IsRevoked'
        */
-      grantedToActorId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsRenewable'
-       */
-      isRenewable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'IssuedAt'
        */
       issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LeaseToken'
+       */
+      leaseToken: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MaxRenewals'
+       */
+      maxRenewals: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RenewalCount'
+       */
+      renewalCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

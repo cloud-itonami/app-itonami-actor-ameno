@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { InferenceActor } from './InferenceActor.js';
+import type { KotobaModelArtifact } from './KotobaModelArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,46 @@ import type {
 
 export namespace CharterRiderSession {
   export type PropertyKeys =
-    | 'charterDigest'
-    | 'completedAt'
+    | 'canonicalTargetId'
+    | 'charterPolicyUri'
+    | 'closedAt'
     | 'createdAt'
-    | 'deviceBackend'
+    | 'deviceType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'sessionType'
+    | 'isClosed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sessionName'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sessionActors: InferenceActor.ObjectSet;
+    readonly producedArtifacts: KotobaModelArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CharterDigest'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly charterDigest: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CharterPolicyUri'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly charterPolicyUri: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClosedAt'
+     */
+    readonly closedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +66,9 @@ export namespace CharterRiderSession {
     /**
      *   property status: active
      *
-     *   display name: 'DeviceBackend'
+     *   display name: 'DeviceType'
      */
-    readonly deviceBackend: $PropType['string'] | undefined;
+    readonly deviceType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +96,27 @@ export namespace CharterRiderSession {
     /**
      *   property status: active
      *
-     *   display name: 'SessionType'
+     *   display name: 'IsClosed'
      */
-    readonly sessionType: $PropType['string'] | undefined;
+    readonly isClosed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionName'
+     */
+    readonly sessionName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface CharterRiderSession extends $ObjectTypeDefinition {
     strictProps: CharterRiderSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CharterRiderSession';
-    description: 'A training or inference session governed by the Charter Rider policy, enforcing charter constraints on actor behavior.';
+    description: 'A governed training or evaluation session bound to a charter rider policy, tracking provenance and completion state.';
     displayName: 'Charter Rider Session';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface CharterRiderSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sessionActors: $ObjectMetadata.Link<InferenceActor, true>;
+      producedArtifacts: $ObjectMetadata.Link<KotobaModelArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +189,21 @@ export interface CharterRiderSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CharterDigest'
+       *   display name: 'CanonicalTargetId'
        */
-      charterDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CharterPolicyUri'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      charterPolicyUri: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClosedAt'
+       */
+      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +213,9 @@ export interface CharterRiderSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeviceBackend'
+       *   display name: 'DeviceType'
        */
-      deviceBackend: $PropertyDef<'string', 'nullable', 'single'>;
+      deviceType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +243,27 @@ export interface CharterRiderSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SessionType'
+       *   display name: 'IsClosed'
        */
-      sessionType: $PropertyDef<'string', 'nullable', 'single'>;
+      isClosed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionName'
+       */
+      sessionName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

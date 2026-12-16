@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace closeCharterSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    charterDigest: {
-      displayName: 'CharterDigest';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    charterPolicyUri: {
+      displayName: 'CharterPolicyUri';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    completedAt: {
-      displayName: 'CompletedAt';
+    closedAt: {
+      displayName: 'ClosedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -29,10 +35,10 @@ export namespace closeCharterSession {
       nullable: false;
       type: 'timestamp';
     };
-    deviceBackend: {
-      displayName: 'DeviceBackend';
+    deviceType: {
+      displayName: 'DeviceType';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     egressPermitted: {
@@ -59,8 +65,26 @@ export namespace closeCharterSession {
       nullable: false;
       type: 'string';
     };
-    sessionType: {
-      displayName: 'SessionType';
+    isClosed: {
+      displayName: 'IsClosed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sessionName: {
+      displayName: 'SessionName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -68,7 +92,7 @@ export namespace closeCharterSession {
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     updatedAt: {
@@ -86,16 +110,18 @@ export namespace closeCharterSession {
   };
 
   /**
-   * Closes a Charter Rider session, recording completion timestamp and releasing resources.
+   * Formally closes a charter rider session, recording completion timestamp and device provenance.
    */
   export interface Params {
-    readonly charterDigest: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly charterPolicyUri: ActionParam.PrimitiveType<'string'>;
+
+    readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deviceBackend: ActionParam.PrimitiveType<'string'>;
+    readonly deviceType?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +131,15 @@ export namespace closeCharterSession {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly sessionType: ActionParam.PrimitiveType<'string'>;
+    readonly isClosed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sessionName: ActionParam.PrimitiveType<'string'>;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace closeCharterSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Closes a Charter Rider session, recording completion timestamp and releasing resources.
+     * Formally closes a charter rider session, recording completion timestamp and device provenance.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: closeCharterSession.Params,
@@ -132,29 +164,33 @@ export namespace closeCharterSession {
 }
 
 /**
- * Closes a Charter Rider session, recording completion timestamp and releasing resources.
+ * Formally closes a charter rider session, recording completion timestamp and device provenance.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} charterDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} charterPolicyUri
+ * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} deviceBackend
+ * @param {ActionParam.PrimitiveType<"string">} [deviceType]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} sessionType
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isClosed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sessionName
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface closeCharterSession extends ActionDefinition<closeCharterSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'closeCharterSession';
-    description: 'Closes a Charter Rider session, recording completion timestamp and releasing resources.';
+    description: 'Formally closes a charter rider session, recording completion timestamp and device provenance.';
     displayName: 'Close Charter Session';
     modifiedEntities: {
       CharterRiderSession: {

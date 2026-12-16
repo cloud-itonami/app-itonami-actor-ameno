@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace renewExecutionLease {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capabilityScope: {
-      displayName: 'CapabilityScope';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -53,14 +53,8 @@ export namespace renewExecutionLease {
       nullable: false;
       type: 'string';
     };
-    grantedToActorId: {
-      displayName: 'GrantedToActorId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isRenewable: {
-      displayName: 'IsRenewable';
+    isRevoked: {
+      displayName: 'IsRevoked';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -70,6 +64,36 @@ export namespace renewExecutionLease {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    leaseToken: {
+      displayName: 'LeaseToken';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    maxRenewals: {
+      displayName: 'MaxRenewals';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    renewalCount: {
+      displayName: 'RenewalCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +110,10 @@ export namespace renewExecutionLease {
   };
 
   /**
-   * Renews an expiring execution lease, extending the actor's bounded execution window.
+   * Renews a time-bounded execution lease within governor boundaries, respecting max renewal limits.
    */
   export interface Params {
-    readonly capabilityScope?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +127,19 @@ export namespace renewExecutionLease {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grantedToActorId: ActionParam.PrimitiveType<'string'>;
-
-    readonly isRenewable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly leaseToken: ActionParam.PrimitiveType<'string'>;
+
+    readonly maxRenewals?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly renewalCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace renewExecutionLease {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Renews an expiring execution lease, extending the actor's bounded execution window.
+     * Renews a time-bounded execution lease within governor boundaries, respecting max renewal limits.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: renewExecutionLease.Params,
@@ -132,29 +164,33 @@ export namespace renewExecutionLease {
 }
 
 /**
- * Renews an expiring execution lease, extending the actor's bounded execution window.
+ * Renews a time-bounded execution lease within governor boundaries, respecting max renewal limits.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [capabilityScope]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} expiresAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} grantedToActorId
- * @param {ActionParam.PrimitiveType<"boolean">} [isRenewable]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
  * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"string">} leaseToken
+ * @param {ActionParam.PrimitiveType<"integer">} [maxRenewals]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [renewalCount]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface renewExecutionLease extends ActionDefinition<renewExecutionLease.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'renewExecutionLease';
-    description: "Renews an expiring execution lease, extending the actor's bounded execution window.";
+    description: 'Renews a time-bounded execution lease within governor boundaries, respecting max renewal limits.';
     displayName: 'Renew Execution Lease';
     modifiedEntities: {
       ExecutionLease: {
